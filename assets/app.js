@@ -94,6 +94,7 @@ function route(){
  const h=(location.hash||"#/").replace(/^#/,"");
  const parts=h.split("/").filter(Boolean);           // ["yct1","bai1"]
  if(!parts.length)return viewHome();
+ if(parts[0]==="pinyin"&&window.Pinyin)return Pinyin.view(parts[1]);
  if(parts.length===1)return viewLevel(parts[0]);
  return viewLesson(parts[0],parts[1]);
 }
@@ -107,6 +108,8 @@ function viewHome(){
  curLevel=null;
  let h='<div class="card" style="display:flex;gap:12px;align-items:center">'+
   '<div class="say">Chào con! Con chọn cấp YCT đang học, rồi chọn bài để ôn nhé.</div></div>'+
+  '<div class="card"><button class="py-home" onclick="go(\'/pinyin\')"><span class="ico">🔤</span><span>Bảng pinyin '+
+  '<span class="zh">拼音</span><span class="sub">Thanh mẫu · vận mẫu · bảng ghép âm — bấm để nghe 4 thanh</span></span></button></div>'+
   '<div class="card"><h2>Chọn cấp</h2><p class="lead">YCT 标准教程 1 – 6</p><div class="lv">';
  MAN.levels.forEach(lv=>{
    const n=(lv.lessons||[]).length;

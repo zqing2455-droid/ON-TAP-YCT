@@ -1,0 +1,91 @@
+/* ÔN TẬP YCT — Bảng pinyin (#/pinyin) */
+.py-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 14px}
+.py-tab{background:#EEF4F8;padding:10px 6px;font-size:16px;line-height:1.2}
+.py-tab small{display:block;font-size:14px;font-weight:400;color:var(--muted)}
+.py-tab.on{background:var(--sky);color:#fff}
+.py-tab.on small{color:#E8F6FD}
+.py-note{font-size:14.5px;color:var(--muted);margin:0 0 12px;line-height:1.5}
+.py-group{margin-bottom:16px}
+.py-flow{display:flex;flex-wrap:wrap;gap:4px 22px}
+.py-flow .py-group{margin-bottom:12px}
+.py-group h3{font-size:16px;margin:0 0 8px;color:#2b6e8f}
+.py-group h3 .zh{font-weight:400;color:var(--muted)}
+.py-cards{display:flex;flex-wrap:wrap;gap:10px}
+.py-card{width:132px}
+.py-card.ym{width:112px}
+.py-card{border:2px solid var(--line);border-radius:18px;padding:10px;text-align:center;background:#fff;
+  display:flex;flex-direction:column;align-items:center;gap:4px}
+.py-big{width:100%;font-size:44px;font-weight:800;padding:8px 4px;line-height:1.1;
+  font-family:"Segoe UI",Arial,system-ui,sans-serif;background:var(--sky-l);color:#1f5f80}
+.py-card.ym .py-big{background:var(--green-l);color:#1d7a46}
+.py-card.ym.fu .py-big{background:var(--cream);color:#9a6a00}
+.py-card.ym.qian .py-big{background:var(--pink-l);color:#b03a5b}
+.py-card.ym.hou .py-big{background:#EEE8FB;color:#5b45a8}
+.py-read{font-size:17px;font-weight:700;color:var(--ink);font-family:"Segoe UI",Arial,system-ui,sans-serif}
+.py-read .zh{font-weight:400;color:var(--muted)}
+.py-tip{font-size:12.5px;color:var(--muted);line-height:1.35}
+.py-mini{font-size:14px;padding:6px 12px;border-radius:12px;background:#EEF4F8}
+.py-syls{display:flex;flex-wrap:wrap;gap:8px}
+.py-syl{min-width:84px;font-size:22px;padding:10px 12px;background:#fff;border:2px solid var(--line);
+  font-family:"Segoe UI",Arial,system-ui,sans-serif;line-height:1.15}
+.py-syl:hover{border-color:var(--sky)}
+.py-syl small{display:block;font-size:11.5px;font-weight:500;color:var(--muted)}
+.py-syl.zt{background:#EEE8FB;border-color:#D8CCF5;color:#5b45a8}
+.py-switch{display:inline-flex;background:#EEF4F8;border-radius:14px;padding:4px;gap:4px;margin-bottom:12px}
+.py-switch button{background:transparent;font-size:14.5px;padding:8px 14px;border-radius:11px}
+.py-switch button.on{background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.py-inis{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.py-inis button{font-size:17px;padding:8px 6px;min-width:46px;border-radius:12px;background:var(--sky-l);
+  font-family:"Segoe UI",Arial,system-ui,sans-serif}
+.py-inis button.on{background:var(--sky);color:#fff}
+.py-pick{display:flex;align-items:center;gap:12px;margin-bottom:12px;color:var(--muted);font-size:14px}
+.py-bigini{font-size:40px;font-weight:800;color:#1f5f80;font-family:"Segoe UI",Arial,system-ui,sans-serif}
+/* cả bảng */
+.py-scroll{overflow:auto;max-height:72vh;border:2px solid var(--line);border-radius:14px;-webkit-overflow-scrolling:touch}
+.py-table{border-collapse:separate;border-spacing:0;font-family:"Segoe UI",Arial,system-ui,sans-serif}
+.py-table th,.py-table td{border-right:1px solid #E7EFF5;border-bottom:1px solid #E7EFF5;padding:0;text-align:center}
+.py-table thead th{position:sticky;top:0;z-index:2;background:#F3FAFF;font-size:14px;padding:6px 4px;min-width:52px;color:#2b6e8f}
+.py-table thead th.g-齐齿呼{background:#F1FBF4;color:#1d7a46}
+.py-table thead th.g-合口呼{background:#FFF8E3;color:#9a6a00}
+.py-table thead th.g-撮口呼{background:#FFF0F3;color:#b03a5b}
+.py-table tbody th{position:sticky;left:0;z-index:1;background:var(--sky-l);font-size:15px;padding:0 8px;color:#1f5f80;min-width:46px}
+.py-table thead th.corner{left:0;z-index:3;background:#fff}
+.py-table td button{width:100%;font-size:14px;font-weight:600;padding:8px 3px;border-radius:0;background:#fff;color:var(--ink)}
+.py-table td button:hover{background:var(--sky-l)}
+.py-table td.x{background:#F6F8FA}
+/* bảng 4 thanh */
+.py-modal{position:fixed;inset:0;background:rgba(30,50,70,.35);display:none;align-items:flex-end;justify-content:center;z-index:50}
+.py-modal.show{display:flex}
+.py-sheet{position:relative;background:#fff;width:100%;max-width:560px;border-radius:24px 24px 0 0;padding:20px 18px 22px;
+  box-shadow:0 -6px 24px rgba(0,0,0,.15);animation:pyUp .2s ease-out}
+@media(min-width:700px){.py-modal{align-items:center}.py-sheet{border-radius:24px}}
+@keyframes pyUp{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+.py-x{position:absolute;right:12px;top:10px;background:#EEF4F8;padding:6px 12px;font-size:16px}
+.py-title{font-size:46px;font-weight:800;text-align:center;font-family:"Segoe UI",Arial,system-ui,sans-serif;color:#1f5f80}
+.py-sub{text-align:center;color:var(--muted);font-size:15px;margin-top:-4px}
+.py-tones{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+.py-tones button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 2px;border:3px solid transparent;
+  font-family:"Segoe UI",Arial,system-ui,sans-serif}
+.py-tones b{font-size:28px}
+.py-tones .tm{font-size:22px;line-height:.8;opacity:.7}
+.py-tones small{font-size:15px;font-weight:400;color:var(--muted)}
+.py-tones small .zh{font-size:20px;color:var(--ink)}
+.py-tones .t1{background:#E3F3FC;border-color:#BFE3F6}
+.py-tones .t2{background:#E1F8EA;border-color:#BDEBCF}
+.py-tones .t3{background:#FFF3CF;border-color:#F5DE96}
+.py-tones .t4{background:#FFE6EC;border-color:#F9C3D0}
+.py-tones .off{opacity:.45;cursor:default}
+.py-home{display:flex;gap:14px;align-items:center;text-align:left;width:100%;background:linear-gradient(90deg,#E3F3FC,#E1F8EA);
+  border:2px solid var(--line);padding:16px}
+.py-home .ico{font-size:34px}
+.py-home .sub{display:block;font-size:13px;color:var(--muted);font-weight:500;margin-top:2px}
+@media(max-width:520px){
+  .py-cards{gap:8px}
+  .py-card,.py-card.ym{width:calc((100% - 16px) / 3);padding:8px 6px}
+  .py-flow{display:block}
+  .py-big{font-size:38px}
+  .py-tab{font-size:14.5px}
+  .py-tones b{font-size:22px}
+  .py-title{font-size:40px}
+  .py-syl{min-width:72px;font-size:20px}
+}
