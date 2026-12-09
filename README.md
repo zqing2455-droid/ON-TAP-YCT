@@ -12,11 +12,14 @@ assets/style.css        giao diện
 assets/app.js           bộ máy sinh hoạt động từ dữ liệu bài
 assets/games.js         ba trò chơi dùng chung cho mọi bài
 assets/games.css        giao diện trò chơi
+assets/pinyin.js        trang Bảng pinyin (#/pinyin): thanh mẫu, vận mẫu, ghép âm
+assets/pinyin.css       giao diện Bảng pinyin
 assets/img/             hình trò chơi (cá, rong, gấu trúc, thỏ — gói CC0 của Kenney,
                         xem assets/img/NGUON-HINH.txt)
 data/manifest.json      danh sách 6 cấp và các bài đã có
 data/_mau-bai-moi.json  khung mẫu để chép khi soạn bài mới
 data/yct1/bai1.json     nội dung bài 1 của YCT1
+data/pinyin.json        bảng ghép âm (397 âm tiết), dựng bằng cong-cu/dung-bang-pinyin.py
 ```
 
 ## Chạy web
@@ -98,6 +101,30 @@ Mỗi bài có ba trò chơi, đều lấy nội dung từ mục `games` của c
   các câu 你好！老师好！您好！再见！你好吗？我很好，再见。· số 一–十 · bài hát 你好.
 - **YCT1 — Bài 2–11** — xem `data/manifest.json`. Cả 11 bài đều đã có mục `games`,
   từ trong `pool` đối chiếu theo bảng từ cuối sách 《YCT标准教程1》.
+
+## Bảng pinyin (#/pinyin)
+
+Nút **🔤 Bảng pinyin** ở trang chủ, dùng chung cho mọi cấp. Có 3 phần:
+
+- **Thanh mẫu 声母** — 21 thanh mẫu + y, w, xếp theo vị trí phát âm, kèm âm đọc
+  (b đọc bō…) và gợi ý ngắn cho học sinh Việt. Nút “Ghép” mở bảng ghép của thanh mẫu đó.
+- **Vận mẫu 韵母** — 24 vận mẫu (6 đơn, 9 kép, 9 mũi) và 16 âm tiết đọc nguyên
+  整体认读音节. Bấm vào để nghe 4 thanh.
+- **Ghép âm 拼音表** — xem theo từng thanh mẫu hoặc cả bảng (thanh mẫu × vận mẫu,
+  ô trống là không ghép được). Bấm âm tiết để nghe 4 thanh.
+
+Giọng đọc là giọng máy zh-CN. Máy đọc chữ Hán chứ không đọc chữ pinyin, nên mỗi
+âm tiết + thanh có một chữ Hán thông dụng đọc đúng âm đó (妈 mā, 麻 má…). Thanh nào
+không có chữ thông dụng thì nút thanh đó mờ đi. Một vài vận mẫu không đứng một mình
+được (ong, eng) thì nghe trong âm tiết tong, feng.
+
+Muốn dựng lại `data/pinyin.json` (cần `pypinyin`, `jieba`): đứng ở thư mục repo chạy
+`python3 cong-cu/dung-bang-pinyin.py`. Sửa chữ đọc cho từng âm tiết ở mục `FIX` trong file đó.
+
+## Nhật ký
+
+- **09/12/2026** — Thêm trang Bảng pinyin: thanh mẫu, vận mẫu, âm tiết đọc nguyên,
+  bảng ghép âm có 4 thanh.
 
 ## Lưu ý
 
