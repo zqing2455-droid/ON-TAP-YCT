@@ -76,8 +76,75 @@
   {
    "id": "yct2",
    "level": 2,
-   "note": "Mở rộng: trường lớp, thời gian, đồ vật",
-   "lessons": []
+   "note": "Xin phép, giờ giấc, đồ vật, màu sắc, mua bán, so sánh 比, trợ từ 了",
+   "lessons": [
+    {
+     "id": "bai1",
+     "no": 1,
+     "title": "我可以坐这儿吗？",
+     "sub": "Xin phép 可以 · 请 · xin lỗi, cảm ơn"
+    },
+    {
+     "id": "bai2",
+     "no": 2,
+     "title": "你早上几点起床？",
+     "sub": "Giờ giấc · 起床 / 睡觉 · 要"
+    },
+    {
+     "id": "bai3",
+     "no": 3,
+     "title": "你的铅笔呢？",
+     "sub": "Đồ vật trong phòng · 里 / 上"
+    },
+    {
+     "id": "bai4",
+     "no": 4,
+     "title": "书包里有两本书。",
+     "sub": "Màu sắc · lượng từ 只 / 本 · 两"
+    },
+    {
+     "id": "bai5",
+     "no": 5,
+     "title": "你会不会做饭？",
+     "sub": "会 · câu hỏi 会不会 / 是不是 · nghề nghiệp"
+    },
+    {
+     "id": "bai6",
+     "no": 6,
+     "title": "包子多少钱一个？",
+     "sub": "Mua bán · 多少钱 · 块 / 杯"
+    },
+    {
+     "id": "bai7",
+     "no": 7,
+     "title": "今天比昨天热。",
+     "sub": "Thời tiết · so sánh 比 · 觉得"
+    },
+    {
+     "id": "bai8",
+     "no": 8,
+     "title": "马丁比我大三岁。",
+     "sub": "Bạn bè · 比 + số · 也"
+    },
+    {
+     "id": "bai9",
+     "no": 9,
+     "title": "你今天做什么了？",
+     "sub": "Đã làm gì · 了 / 没 · hoa quả"
+    },
+    {
+     "id": "bai10",
+     "no": 10,
+     "title": "你怎么了？",
+     "sub": "Hỏi thăm · 怎么了 · 疼 · 了 (đã khác trước)"
+    },
+    {
+     "id": "bai11",
+     "no": 11,
+     "title": "我来北京一年了。",
+     "sub": "Số 零 · thời lượng 分钟 / 年 · 以前"
+    }
+   ]
   },
   {
    "id": "yct3",
