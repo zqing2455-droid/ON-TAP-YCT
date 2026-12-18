@@ -19,6 +19,7 @@ assets/img/             hình trò chơi (cá, rong, gấu trúc, thỏ — gói
 data/manifest.json      danh sách 6 cấp và các bài đã có
 data/_mau-bai-moi.json  khung mẫu để chép khi soạn bài mới
 data/yct1/bai1.json     nội dung bài 1 của YCT1
+data/yct2/bai1.json     nội dung bài 1 của YCT2 (11 bài, sinh bằng cong-cu/dung-yct2.py)
 data/pinyin.json        bảng ghép âm (397 âm tiết), dựng bằng cong-cu/dung-bang-pinyin.py
 ```
 
@@ -102,6 +103,15 @@ Mỗi bài có ba trò chơi, đều lấy nội dung từ mục `games` của c
 - **YCT1 — Bài 2–11** — xem `data/manifest.json`. Cả 11 bài đều đã có mục `games`,
   từ trong `pool` đối chiếu theo bảng từ cuối sách 《YCT标准教程1》.
 
+- **YCT2 — Bài 1–11** — soạn theo 《YCT标准教程2》 (bài 12 trong sách là bài ôn tập,
+  không làm riêng). Mỗi bài: bảng từ mục *Let's learn* (kể cả từ có dấu *), cụm từ ví dụ
+  của bảng từ, câu ở *Let's read*, bài hát ở *Let's chant / Let's sing*, 5–6 tình huống
+  *Con sẽ nói gì?*, trò chơi với `pool` = bảng từ của bài và 7–9 câu điền từ. Bài 6 có
+  thêm Số đếm tiền (一块 … 一百块), bài 11 có Số đếm với 零 (六零七…).
+  Dữ liệu nằm trong `cong-cu/dung-yct2.py`; sửa ở đó rồi chạy
+  `python3 cong-cu/dung-yct2.py` để sinh lại 11 file JSON và cập nhật manifest
+  (script tự kiểm chỗ trống, đáp án, lựa chọn, số âm tiết pinyin).
+
 ## Bảng pinyin (#/pinyin)
 
 Nút **🔤 Bảng pinyin** ở trang chủ, dùng chung cho mọi cấp. Có 3 phần:
@@ -122,6 +132,9 @@ Muốn dựng lại `data/pinyin.json` (cần `pypinyin`, `jieba`): đứng ở 
 `python3 cong-cu/dung-bang-pinyin.py`. Sửa chữ đọc cho từng âm tiết ở mục `FIX` trong file đó.
 
 ## Nhật ký
+
+- **18/12/2026** — Thêm YCT2 đủ 11 bài (từ vựng, bài khoá, bài hát, tình huống, trò chơi),
+  đối chiếu với sách 《YCT标准教程2》 bản scan và bản tiếng Việt (OCR).
 
 - **09/12/2026** — Thêm trang Bảng pinyin: thanh mẫu, vận mẫu, âm tiết đọc nguyên,
   bảng ghép âm có 4 thanh.
