@@ -143,3 +143,9 @@ Muốn dựng lại `data/pinyin.json` (cần `pypinyin`, `jieba`): đứng ở 
 
 - Số sao và kết quả lưu bằng `localStorage` trên máy học sinh, không gửi đi đâu.
 - Giọng đọc là giọng máy, chỉ để tham khảo, không thay được giọng đọc mẫu của cô.
+
+## Vòng xoay khủng long (trò chơi trên lớp)
+
+Trang `#/vong-xoay`, mã ở `assets/vong-xoay.js` + `assets/vong-xoay.css`. Câu hỏi lấy từ `data/yct1/bai1..bai5.json` (từ, cụm từ, câu bài khoá, số đếm; chỉ hiện chữ Hán + phiên âm). Cô xoay vòng, con đọc và trả lời; bấm "Đúng rồi" thì khủng long mẹ đẻ trứng, bấm trứng hai lần để gõ vỡ, khủng long con nở ra về chuồng của đội. Muốn thêm bài thì sửa hằng `BAI` đầu file.
+
+- 20/12/2026: thêm Vòng xoay khủng long cho YCT1 bài 1–5.
