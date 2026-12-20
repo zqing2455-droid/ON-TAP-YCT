@@ -1,7 +1,8 @@
 "use strict";
 /* ÔN TẬP YCT — Vòng xoay khủng long (trò chơi trên lớp, cô điều khiển).
-   Trang #/vong-xoay. Câu hỏi lấy từ data/yct1/bai1..bai5.json: từ, cụm từ, câu bài khoá, số đếm (chỉ chữ Hán + phiên âm).
-   Xoay vòng → ô dừng lại hiện to trên thẻ → con đọc / trả lời → cô bấm "Đúng rồi" → khủng long mẹ đẻ một quả trứng
+   Trang #/vong-xoay. Trên vòng là CÂU HỎI tiếng Trung (chữ Hán + phiên âm) soạn theo YCT1 bài 1–5, ở bảng CAU_HOI bên dưới;
+   con nghe/đọc câu hỏi rồi trả lời bằng tiếng Trung; cô có nút "Gợi ý trả lời" để xem câu mẫu.
+   Xoay vòng → ô dừng lại hiện to trên thẻ → con trả lời → cô bấm "Đúng rồi" → khủng long mẹ đẻ một quả trứng
    → cô bấm vào trứng để gõ vỡ (2 lần) → khủng long con nở ra, chạy về chuồng của đội.
    Dùng các hàm chung của app.js: go, crumb, shell, esc, speak, shuffle, $, MAN. */
 (function(){
@@ -9,8 +10,60 @@ const LEVEL="yct1", BAI=[1,2,3,4,5], SO_O=8;
 const DOI=[{t:"Đội Xanh",m:"#5FB8E6",d:"#2F8FC4"},{t:"Đội Hồng",m:"#FF9EB5",d:"#E0607F"},{t:"Đội Vàng",m:"#F7C84B",d:"#D9A000"}];
 const MAU_CON=["#8BD47A","#F9A8C9","#7CC7F0","#FFD166","#C3A6F2","#FFB380"];
 const MAU_O=["#FFD166","#8BD47A","#7CC7F0","#F9A8C9","#C3A6F2","#FFB380","#A8E6CF","#FF8B94"];
-const LOAI={tu:"Từ · cụm từ",cau:"Câu",so:"Số đếm"};
-let KHO=null;                                   // {tu:[{h,p,bai}], cau:[...], so:[...]}
+/* Ngân hàng câu hỏi. h: câu hỏi · p: phiên âm · tl: câu trả lời mẫu (cô xem) · ghi: việc cô làm khi hỏi (nếu có).
+   Chỉ dùng từ đã học đến bài đó. Muốn thêm câu thì thêm dòng vào đúng bài. */
+const CAU_HOI={
+ 1:[
+  {h:"你好！",p:"nǐ hǎo!",tl:"你好！"},
+  {h:"您好！",p:"nín hǎo!",tl:"您好！",ghi:"Cô đóng vai người lớn chào con"},
+  {h:"老师好！",p:"lǎo shī hǎo!",tl:"你好！",ghi:"Con đóng vai cô giáo, cô đóng vai học sinh"},
+  {h:"你好吗？",p:"nǐ hǎo ma?",tl:"我很好。"},
+  {h:"再见！",p:"zài jiàn!",tl:"再见！"},
+  {h:"几？",p:"jǐ?",tl:"一 / 二 / 三 … 十",ghi:"Cô giơ ngón tay, con nói số bằng tiếng Trung"},
+  {h:"几？",p:"jǐ?",tl:"五 / 八 / 十 …",ghi:"Cô viết một số từ 1–10 lên bảng, con đọc"},
+  {h:"一、二、三……",p:"yī, èr, sān…",tl:"四、五、六、七、八、九、十",ghi:"Con đếm tiếp đến 十"}
+ ],
+ 2:[
+  {h:"你叫什么？",p:"nǐ jiào shén me?",tl:"我叫……。"},
+  {h:"她叫什么？",p:"tā jiào shén me?",tl:"她叫……。",ghi:"Cô chỉ một bạn gái trong lớp"},
+  {h:"他叫什么？",p:"tā jiào shén me?",tl:"他叫……。",ghi:"Cô chỉ một bạn trai trong lớp"},
+  {h:"老师叫什么？",p:"lǎo shī jiào shén me?",tl:"老师叫……。"},
+  {h:"你认识她吗？",p:"nǐ rèn shi tā ma?",tl:"认识。/ 不认识。",ghi:"Cô chỉ một bạn hoặc một tấm ảnh"},
+  {h:"你认识他吗？",p:"nǐ rèn shi tā ma?",tl:"认识。/ 不认识。",ghi:"Cô chỉ một bạn hoặc một tấm ảnh"},
+  {h:"认识你很高兴！",p:"rèn shi nǐ hěn gāo xìng!",tl:"认识你很高兴！"},
+  {h:"你好！你叫什么？",p:"nǐ hǎo! nǐ jiào shén me?",tl:"你好！我叫……。"}
+ ],
+ 3:[
+  {h:"他是谁？",p:"tā shì shéi?",tl:"他是……。",ghi:"Cô chỉ một bạn trai hoặc ảnh nhân vật đã học"},
+  {h:"她是谁？",p:"tā shì shéi?",tl:"她是……。/ 她是老师。",ghi:"Cô chỉ một bạn gái hoặc chỉ vào mình"},
+  {h:"你是哪国人？",p:"nǐ shì nǎ guó rén?",tl:"我是越南人。"},
+  {h:"他是哪国人？",p:"tā shì nǎ guó rén?",tl:"他是中国人。/ 他是越南人。",ghi:"Cô chỉ ảnh một người (thành Long, một bạn trong lớp…)"},
+  {h:"老师是哪国人？",p:"lǎo shī shì nǎ guó rén?",tl:"老师是越南人。"},
+  {h:"你是中国人吗？",p:"nǐ shì zhōng guó rén ma?",tl:"不是，我是越南人。"},
+  {h:"你是越南人吗？",p:"nǐ shì yuè nán rén ma?",tl:"是，我是越南人。"},
+  {h:"她是老师吗？",p:"tā shì lǎo shī ma?",tl:"是，她是老师。/ 不是。",ghi:"Cô chỉ vào mình hoặc một bạn"}
+ ],
+ 4:[
+  {h:"你家有几口人？",p:"nǐ jiā yǒu jǐ kǒu rén?",tl:"我家有……口人。"},
+  {h:"你家有谁？",p:"nǐ jiā yǒu shéi?",tl:"爸爸、妈妈和我。"},
+  {h:"你有姐姐吗？",p:"nǐ yǒu jiě jie ma?",tl:"有。/ 没有。"},
+  {h:"你有哥哥吗？",p:"nǐ yǒu gē ge ma?",tl:"有。/ 没有。"},
+  {h:"你有妹妹吗？",p:"nǐ yǒu mèi mei ma?",tl:"有，我有一个妹妹。/ 没有。"},
+  {h:"你有几个妹妹？",p:"nǐ yǒu jǐ ge mèi mei?",tl:"我有一个妹妹。/ 我没有妹妹。"},
+  {h:"你有几个哥哥？",p:"nǐ yǒu jǐ ge gē ge?",tl:"我有一个哥哥。/ 我没有哥哥。"},
+  {h:"他是你哥哥吗？",p:"tā shì nǐ gē ge ma?",tl:"是。/ 不是。",ghi:"Cô chỉ một bạn trai trong lớp"}
+ ],
+ 5:[
+  {h:"你几岁？",p:"nǐ jǐ suì?",tl:"我……岁。"},
+  {h:"你哥哥多大？",p:"nǐ gē ge duō dà?",tl:"他……岁。/ 我没有哥哥。"},
+  {h:"你妹妹几岁？",p:"nǐ mèi mei jǐ suì?",tl:"她……岁。/ 我没有妹妹。"},
+  {h:"爸爸多大？",p:"bà ba duō dà?",tl:"爸爸……岁。"},
+  {h:"你有弟弟吗？",p:"nǐ yǒu dì di ma?",tl:"有。/ 没有。"},
+  {h:"你有爷爷奶奶吗？",p:"nǐ yǒu yé ye nǎi nai ma?",tl:"有。/ 没有。"},
+  {h:"他几岁？",p:"tā jǐ suì?",tl:"他……岁。/ 他也……岁。",ghi:"Cô chỉ một bạn trai trong lớp"},
+  {h:"你也六岁吗？",p:"nǐ yě liù suì ma?",tl:"是，我也六岁。/ 不是，我……岁。"}
+ ]
+};
 let G=null;                                     // ván đang chơi
 
 /* ---------- hình vẽ ---------- */
@@ -71,47 +124,29 @@ function am(kieu){
 }
 
 /* ---------- dữ liệu ---------- */
-async function napKho(){
- if(KHO)return KHO;
- const kho={tu:[],cau:[],so:[]},co={};
- const them=(loai,h,p,bai)=>{h=String(h).trim();if(!h||co[h])return;co[h]=1;kho[loai].push({h,p:String(p||"").trim(),bai});};
- for(const n of BAI){
-  const r=await fetch("data/"+LEVEL+"/bai"+n+".json",{cache:"no-cache"});if(!r.ok)continue;
-  const d=await r.json();
-  (d.words||[]).forEach(w=>them("tu",w.h,w.p,n));
-  (d.phrases||[]).forEach(w=>them("tu",w.h,w.p,n));
-  (d.sentences||[]).forEach(s=>them("cau",s.h,s.p,n));
-  (d.numbers||[]).forEach(x=>them("so",x[0],x[1],n));
- }
- return KHO=kho;
-}
+function khoCau(){const a=[];BAI.forEach(n=>(CAU_HOI[n]||[]).forEach(c=>a.push(Object.assign({bai:n},c))));return a;}
 
 /* ---------- màn chọn ---------- */
-let CHON={bai:[1,2,3,4,5],loai:["tu","cau"],doi:2};
+let CHON={bai:[1,2,3,4,5],doi:2};
 function view(){
  G=null;
- shell(crumb([["Trang chủ","/"],["Vòng xoay khủng long",null]])+'<div class="card">Đang tải từ của bài 1–5…</div>');
- napKho().then(()=>{
-  const dem=l=>KHO[l].filter(x=>CHON.bai.indexOf(x.bai)>=0).length;
-  shell(crumb([["Trang chủ","/"],["Vòng xoay khủng long",null]])+
-   '<div class="card vx-intro"><h2>🦕 Vòng xoay khủng long</h2>'+
-   '<p class="lead">Trò chơi trên lớp: cô xoay vòng, con đọc to và trả lời. Đúng thì khủng long mẹ đẻ một quả trứng, cô gõ vỡ trứng là khủng long con nở ra!</p>'+
-   '<div class="vx-chon"><div class="lab">Lấy từ bài</div><div class="row" id="vxBai">'+BAI.map(n=>'<button class="chip'+(CHON.bai.indexOf(n)>=0?' on':'')+'" data-n="'+n+'">Bài '+n+'</button>').join("")+'</div>'+
-   '<div class="lab">Loại câu hỏi</div><div class="row" id="vxLoai">'+Object.keys(LOAI).map(l=>'<button class="chip'+(CHON.loai.indexOf(l)>=0?' on':'')+'" data-l="'+l+'">'+LOAI[l]+' <small id="dem-'+l+'">'+dem(l)+'</small></button>').join("")+'</div>'+
-   '<div class="lab">Số đội</div><div class="row" id="vxDoi">'+[1,2,3].map(n=>'<button class="chip'+(CHON.doi===n?' on':'')+'" data-d="'+n+'">'+n+' đội</button>').join("")+'</div></div>'+
-   '<div class="row"><button class="btn-main" id="vxStart">🎡 Bắt đầu chơi</button><button class="btn-ghost" onclick="go(\'/\')">Về trang chủ</button></div></div>');
-  const capNhat=()=>Object.keys(LOAI).forEach(l=>{const e=$("dem-"+l);if(e)e.textContent=dem(l);});
-  document.querySelectorAll("#vxBai .chip").forEach(b=>b.onclick=()=>{const n=+b.dataset.n;const i=CHON.bai.indexOf(n);if(i>=0){if(CHON.bai.length>1)CHON.bai.splice(i,1);}else CHON.bai.push(n);b.classList.toggle("on",CHON.bai.indexOf(n)>=0);capNhat();});
-  document.querySelectorAll("#vxLoai .chip").forEach(b=>b.onclick=()=>{const l=b.dataset.l;const i=CHON.loai.indexOf(l);if(i>=0){if(CHON.loai.length>1)CHON.loai.splice(i,1);}else CHON.loai.push(l);b.classList.toggle("on",CHON.loai.indexOf(l)>=0);});
-  document.querySelectorAll("#vxDoi .chip").forEach(b=>b.onclick=()=>{CHON.doi=+b.dataset.d;document.querySelectorAll("#vxDoi .chip").forEach(x=>x.classList.toggle("on",+x.dataset.d===CHON.doi));});
-  $("vxStart").onclick=batDau;
- }).catch(()=>shell(crumb([["Trang chủ","/"],["Vòng xoay khủng long",null]])+'<div class="card"><h2>Chưa tải được dữ liệu bài</h2><div class="warn">Hãy mở trang qua đường link web (GitHub Pages).</div></div>'));
+ const dem=()=>khoCau().filter(x=>CHON.bai.indexOf(x.bai)>=0).length;
+ shell(crumb([["Trang chủ","/"],["Vòng xoay khủng long",null]])+
+  '<div class="card vx-intro"><h2>🦕 Vòng xoay khủng long</h2>'+
+  '<p class="lead">Trò chơi trên lớp: cô xoay vòng, con nghe câu hỏi rồi <b>trả lời bằng tiếng Trung</b>. Đúng thì khủng long mẹ đẻ một quả trứng, cô gõ vỡ trứng là khủng long con nở ra!</p>'+
+  '<div class="vx-chon"><div class="lab">Câu hỏi của bài</div><div class="row" id="vxBai">'+BAI.map(n=>'<button class="chip'+(CHON.bai.indexOf(n)>=0?' on':'')+'" data-n="'+n+'">Bài '+n+' <small>'+(CAU_HOI[n]||[]).length+'</small></button>').join("")+'</div>'+
+  '<div class="lab">Số đội</div><div class="row" id="vxDoi">'+[1,2,3].map(n=>'<button class="chip'+(CHON.doi===n?' on':'')+'" data-d="'+n+'">'+n+' đội</button>').join("")+'</div>'+
+  '<p class="vx-note" style="text-align:left;margin-top:8px">Đang chọn <b id="vxDem">'+dem()+'</b> câu hỏi. Trên thẻ chỉ hiện câu hỏi và phiên âm; cô bấm “Gợi ý trả lời” khi cần.</p></div>'+
+  '<div class="row"><button class="btn-main" id="vxStart">🎡 Bắt đầu chơi</button><button class="btn-ghost" onclick="go(\'/\')">Về trang chủ</button></div></div>');
+ document.querySelectorAll("#vxBai .chip").forEach(b=>b.onclick=()=>{const n=+b.dataset.n;const i=CHON.bai.indexOf(n);if(i>=0){if(CHON.bai.length>1)CHON.bai.splice(i,1);}else CHON.bai.push(n);b.classList.toggle("on",CHON.bai.indexOf(n)>=0);$("vxDem").textContent=dem();});
+ document.querySelectorAll("#vxDoi .chip").forEach(b=>b.onclick=()=>{CHON.doi=+b.dataset.d;document.querySelectorAll("#vxDoi .chip").forEach(x=>x.classList.toggle("on",+x.dataset.d===CHON.doi));});
+ $("vxStart").onclick=batDau;
 }
 
 /* ---------- ván chơi ---------- */
 function batDau(){
- const pool=[];Object.keys(LOAI).forEach(l=>{if(CHON.loai.indexOf(l)>=0)KHO[l].forEach(x=>{if(CHON.bai.indexOf(x.bai)>=0)pool.push(Object.assign({loai:l},x));});});
- if(pool.length<SO_O){alert("Bộ này mới có "+pool.length+" mục, cô chọn thêm bài hoặc loại câu hỏi nhé.");return;}
+ const pool=khoCau().filter(x=>CHON.bai.indexOf(x.bai)>=0);
+ if(pool.length<SO_O){alert("Bộ này mới có "+pool.length+" câu, cô chọn thêm bài nhé.");return;}
  const g=G={pool,con:shuffle(pool),o:[],goc:0,quay:false,hien:null,luot:0,doi:[],doiHien:0,trung:[],mau:0,soDoi:CHON.doi};
  for(let k=0;k<g.soDoi;k++)g.doi.push({con:[]});
  for(let k=0;k<SO_O;k++)g.o.push(lay(g));
@@ -120,7 +155,7 @@ function batDau(){
    '<div class="card vx-trai"><div class="vx-doi" id="vxDoiBox"></div>'+
     '<div class="vx-wheel-wrap"><div class="vx-kim"></div><div class="vx-wheel" id="vxWheel"></div>'+
     '<button class="vx-hub" id="vxHub">XOAY</button></div>'+
-    '<p class="vx-note" id="vxNote">Bấm <b>XOAY</b> giữa vòng. Mỗi lượt một đội trả lời.</p></div>'+
+    '<p class="vx-note" id="vxNote">Bấm <b>XOAY</b> giữa vòng. Con trả lời bằng tiếng Trung, mỗi lượt một đội.</p></div>'+
    '<div class="vx-phai"><div class="card vx-the" id="vxThe"><div class="vx-cho">🎡 Xoay vòng để lấy câu hỏi đầu tiên nhé!</div></div>'+
     '<div class="card vx-to"><div class="vx-canh"><div class="vx-nen"></div><div class="vx-me" id="vxMe">'+dinoMe()+'</div>'+
      '<div class="vx-trung-box" id="vxTrung"></div></div>'+
@@ -172,10 +207,14 @@ function xoay(g){
 }
 function hienThe(g,it){
  const d=g.doi[g.doiHien];
- $("vxThe").innerHTML='<div class="vx-loai">'+LOAI[it.loai]+' · bài '+it.bai+(g.soDoi>1?' · lượt của <b style="color:'+DOI[g.doiHien].d+'">'+DOI[g.doiHien].t+'</b>':'')+'</div>'+
+ $("vxThe").innerHTML='<div class="vx-loai">Câu hỏi bài '+it.bai+(g.soDoi>1?' · lượt của <b style="color:'+DOI[g.doiHien].d+'">'+DOI[g.doiHien].t+'</b>':'')+'</div>'+
   '<div class="vx-hz zh">'+esc(it.h)+'</div><div class="vx-py">'+esc(it.p)+'</div>'+
+  (it.ghi?'<div class="vx-ghi">👩‍🏫 '+esc(it.ghi)+'</div>':'')+
+  '<div class="vx-goiy" id="vxGoiY"><button class="btn-ghost vx-goiy-nut" id="vxGoiYNut">💡 Gợi ý trả lời</button></div>'+
   '<div class="row vx-nut"><button class="btn-ghost" onclick="speak('+JSON.stringify(it.h).replace(/"/g,"&quot;")+')">🔊 Nghe</button>'+
   '<button class="btn-main vx-dung" id="vxDung">✅ Đúng rồi → đẻ trứng</button><button class="btn-ghost" id="vxSai">🔁 Chưa đúng</button></div>';
+ $("vxGoiYNut").onclick=()=>{$("vxGoiY").innerHTML='<span class="vx-tl zh">'+esc(it.tl)+'</span>';applyPY();};
+ speak(it.h);
  $("vxDung").onclick=()=>deTrung(g,it);
  $("vxSai").onclick=()=>{$("vxThe").querySelector(".vx-nut").innerHTML='<span class="vx-nhac">Không sao, đội khác thử nhé!</span>';xong(g,it,false);};
 }

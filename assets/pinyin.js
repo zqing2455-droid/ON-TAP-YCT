@@ -4,7 +4,7 @@
    Bảng ghép đọc data/pinyin.json (dựng bằng cong-cu/dung-bang-pinyin.py).
    Mỗi âm tiết + thanh có một chữ Hán để giọng máy zh-CN đọc đúng thanh. */
 (function(){
-const TABS=[["","Thanh mẫu","声母"],["van-mau","Vận mẫu","韵母"],["ghep","Ghép âm","拼音表"]];
+const TABS=[["","Thanh mẫu","声母"],["van-mau","Vận mẫu","韵母"],["ghep","Ghép âm","拼音表"],["vong-xoay","Vòng xoay","转盘"]];
 const TONE_MARK=["ˉ","ˊ","ˇ","ˋ"];
 const MARKS={a:"āáǎà",o:"ōóǒò",e:"ēéěè",i:"īíǐì",u:"ūúǔù","ü":"ǖǘǚǜ"};
 function mark(s,t){let v;
@@ -73,6 +73,7 @@ function view(tab){
  tab=tab||"";
  if(tab==="van-mau")return viewYM();
  if(tab==="ghep")return viewGhep();
+ if(tab==="vong-xoay")return viewXoay();
  return viewSM();
 }
 
@@ -174,7 +175,86 @@ function all(){const m=document.getElementById("pyModal");const c=m&&BYSYL[m.dat
 document.addEventListener("keydown",e=>{if(e.key==="Escape")close();});
 window.addEventListener("hashchange",close);
 
+/* ---------- vòng xoay đọc pinyin: cô xoay, con đọc to, bấm "Đọc đúng" được một sao ---------- */
+const SO_O=8, MAU_O=["#FFD166","#8BD47A","#7CC7F0","#F9A8C9","#C3A6F2","#FFB380","#A8E6CF","#FF8B94"];
+const PHAM={sm:"Thanh mẫu",ym:"Vận mẫu",ini:"Âm tiết của một thanh mẫu",all:"Cả bảng ghép âm"};
+let VX={pham:"ini",ini:"b",tone:0,o:[],goc:0,quay:false,hien:null,sao:0,con:[]};
+function khoXoay(){
+ const items=[];
+ if(VX.pham==="sm"){SM.forEach(([g,list])=>list.forEach(([l,p,ch])=>items.push({show:l,doc:p,ch})));return items;}
+ if(VX.pham==="ym"){YM.forEach(([tn,z,cls,list])=>list.forEach(([f,s])=>{const cell=BYSYL[s];if(cell)items.push({show:f,cell});}));return items;}
+ let cells=Object.values(DATA.cells);
+ if(VX.pham==="ini"){const ini=VX.ini==="0"?"":VX.ini;cells=Object.keys(DATA.cells).filter(k=>k.split("|")[0]===ini).map(k=>DATA.cells[k]);}
+ cells.forEach(cell=>items.push({show:cell.s,cell}));
+ return items;
+}
+function chonThanh(it){                  // gắn thanh cho một mục: cố định theo VX.tone, hay ngẫu nhiên trong các thanh có chữ
+ if(!it.cell)return it;
+ const co=[0,1,2,3].filter(k=>it.cell.c[k]);
+ const k=VX.tone&&it.cell.c[VX.tone-1]?VX.tone-1:co[Math.floor(Math.random()*co.length)];
+ return Object.assign({},it,{doc:it.cell.t[k],ch:it.cell.c[k]});
+}
+function layO(){
+ if(!VX.con.length)VX.con=shuffle(khoXoay().filter(x=>!VX.o.some(o=>o.show===x.show)));
+ return chonThanh(VX.con.pop());
+}
+function viewXoay(){
+ loadData().then(()=>{
+  VX.o=[];VX.con=[];VX.goc=0;VX.quay=false;VX.hien=null;
+  for(let k=0;k<SO_O;k++)VX.o.push(layO());
+  let h='<p class="py-note">Cô xoay vòng, con đọc to âm dừng lại ở mũi tên. Bấm 🔊 để so với máy, đọc đúng thì được một ⭐.</p>'+
+   '<div class="pyx-chon"><div class="row">'+Object.keys(PHAM).map(k=>'<button class="chip'+(k===VX.pham?' on':'')+'" onclick="Pinyin.xoayPham(\''+k+'\')">'+PHAM[k]+'</button>').join("")+'</div>'+
+   (VX.pham==="ini"?'<div class="py-inis pyx-inis">'+DATA.rows.map(r=>'<button class="'+((r||"0")===VX.ini?'on':'')+'" onclick="Pinyin.xoayIni(\''+(r||"0")+'\')">'+(r||"y w")+'</button>').join("")+'</div>':'')+
+   (VX.pham!=="sm"?'<div class="row"><span class="pyx-lab">Thanh:</span>'+[0,1,2,3,4].map(k=>'<button class="chip'+(k===VX.tone?' on':'')+'" onclick="Pinyin.xoayTone('+k+')">'+(k?TONE_MARK[k-1]+' thanh '+k:'ngẫu nhiên')+'</button>').join("")+'</div>':'')+'</div>'+
+   '<div class="pyx-ban"><div class="pyx-trai"><div class="vx-wheel-wrap"><div class="vx-kim"></div><div class="vx-wheel" id="pyxWheel"></div>'+
+    '<button class="vx-hub" id="pyxHub" onclick="Pinyin.xoay()">XOAY</button></div></div>'+
+    '<div class="pyx-phai"><div class="pyx-the" id="pyxThe"><div class="vx-cho">🎡 Xoay vòng để lấy âm đầu tiên nhé!</div></div>'+
+    '<div class="pyx-sao">⭐ Sao đọc đúng lượt này: <b id="pyxSao">'+VX.sao+'</b></div></div></div>';
+  shell(frame("vong-xoay",h));
+  veWheelPY();
+ }).catch(failed);
+}
+function veWheelPY(){
+ const R=150,c=160,goc=360/SO_O;
+ const toa=(a,r)=>{const t=(a-90)*Math.PI/180;return [c+r*Math.cos(t),c+r*Math.sin(t)];};
+ let s='<svg viewBox="0 0 320 320" aria-hidden="true"><circle cx="160" cy="160" r="156" fill="#fff" stroke="#D9E6F0" stroke-width="4"/>';
+ VX.o.forEach((it,k)=>{
+  const a0=k*goc,a1=(k+1)*goc,[x0,y0]=toa(a0,R),[x1,y1]=toa(a1,R);
+  s+='<path d="M'+c+' '+c+' L'+x0+' '+y0+' A'+R+' '+R+' 0 0 1 '+x1+' '+y1+'z" fill="'+MAU_O[k]+'" stroke="#fff" stroke-width="3" class="o'+(VX.hien===k?' on':'')+'"/>';
+  const txt=it.doc||it.show,am=a0+goc/2,[tx,ty]=toa(am,R*0.64),xoayChu=(am>90&&am<270)?am+180:am;
+  s+='<text x="'+tx+'" y="'+ty+'" transform="rotate('+xoayChu+' '+tx+' '+ty+')" text-anchor="middle" dominant-baseline="middle" font-size="'+(txt.length<=3?26:txt.length<=5?21:17)+'" font-weight="800" fill="#2F3A4A" font-family="Segoe UI,Arial,system-ui,sans-serif">'+esc(txt)+'</text>';
+ });
+ s+='<circle cx="160" cy="160" r="40" fill="#fff" stroke="#D9E6F0" stroke-width="4"/></svg>';
+ const w=document.getElementById("pyxWheel");if(!w)return;
+ w.innerHTML=s;w.style.transition="none";w.style.transform="rotate("+VX.goc+"deg)";
+}
+function xoay(){
+ if(VX.quay)return;
+ if(VX.hien!==null){VX.o[VX.hien]=layO();VX.hien=null;}
+ VX.quay=true;veWheelPY();
+ const hub=document.getElementById("pyxHub");hub.disabled=true;
+ document.getElementById("pyxThe").innerHTML='<div class="vx-cho">Vòng đang xoay…</div>';
+ const goc=360/SO_O,t=Math.floor(Math.random()*SO_O),jit=(Math.random()-0.5)*goc*0.7,vong=4+Math.floor(Math.random()*2);
+ const dich=VX.goc-(VX.goc%360)+vong*360+(360-(t*goc+goc/2+jit));
+ const w=document.getElementById("pyxWheel");w.style.transition="transform 4.2s cubic-bezier(.12,.75,.1,1)";
+ requestAnimationFrame(()=>{w.style.transform="rotate("+dich+"deg)";});
+ setTimeout(()=>{if(!document.getElementById("pyxWheel"))return;VX.goc=dich;VX.quay=false;VX.hien=t;veWheelPY();hienAm(VX.o[t]);hub.disabled=false;},4300);
+}
+function hienAm(it){
+ const txt=it.doc||it.show;
+ document.getElementById("pyxThe").innerHTML='<div class="pyx-loai">'+PHAM[VX.pham]+'</div><div class="pyx-am">'+esc(txt)+'</div>'+
+  (it.ch?'<div class="pyx-chu">như trong chữ <span class="zh">'+esc(it.ch)+'</span></div>':'')+
+  '<div class="row pyx-nut"><button class="btn-ghost" onclick="Pinyin.say(\''+it.ch+'\')">🔊 Nghe</button>'+
+  '<button class="btn-main" onclick="Pinyin.xoayDung()">✅ Đọc đúng ⭐</button><button class="btn-ghost" onclick="Pinyin.xoay()">Xoay tiếp</button></div>';
+}
+function xoayDung(){
+ VX.sao++;if(window.addStar)addStar(1);
+ const e=document.getElementById("pyxSao");if(e)e.textContent=VX.sao;
+ const nut=document.querySelector("#pyxThe .pyx-nut");if(nut)nut.innerHTML='<span class="pyx-khen">⭐ Giỏi quá! Xoay tiếp nào.</span><button class="btn-main" onclick="Pinyin.xoay()">Xoay tiếp</button>';
+}
+
 window.Pinyin={view,say,open,close,all,
+ xoay,xoayDung,xoayPham(k){VX.pham=k;viewXoay();},xoayIni(i){VX.ini=i;viewXoay();},xoayTone(k){VX.tone=k;viewXoay();},
  ghep(ini){curIni=ini;fullView=false;if(location.hash==="#/pinyin/ghep")viewGhep();else go("/pinyin/ghep");},
  full(v){fullView=v;viewGhep();}};
 })();

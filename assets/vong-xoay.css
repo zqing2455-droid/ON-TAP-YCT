@@ -30,7 +30,11 @@
 .vx-hz{font-size:clamp(44px,8vw,72px);line-height:1.25;font-weight:700;color:var(--ink);margin:8px 0 2px}
 .vx-py{font-size:clamp(18px,3vw,26px);color:var(--sky);font-weight:700}
 .vx-hz.nopy + .vx-py{visibility:hidden}
-.vx-nut{justify-content:center;margin-top:14px}
+.vx-ghi{font-size:14px;color:var(--muted);margin-top:6px}
+.vx-goiy{margin-top:8px;min-height:38px}
+.vx-goiy-nut{font-size:14px;padding:7px 14px}
+.vx-tl{display:inline-block;font-size:24px;font-weight:700;color:var(--green);background:var(--green-l);border-radius:12px;padding:4px 14px}
+.vx-nut{justify-content:center;margin-top:12px}
 .vx-dung{font-size:17px}
 .vx-nhac{font-weight:700;color:var(--green);font-size:16px}
 .vx-to{padding:14px}
