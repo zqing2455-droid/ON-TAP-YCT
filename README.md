@@ -146,6 +146,7 @@ Muốn dựng lại `data/pinyin.json` (cần `pypinyin`, `jieba`): đứng ở 
 
 ## Vòng xoay khủng long (trò chơi trên lớp)
 
-Trang `#/vong-xoay`, mã ở `assets/vong-xoay.js` + `assets/vong-xoay.css`. Câu hỏi lấy từ `data/yct1/bai1..bai5.json` (từ, cụm từ, câu bài khoá, số đếm; chỉ hiện chữ Hán + phiên âm). Cô xoay vòng, con đọc và trả lời; bấm "Đúng rồi" thì khủng long mẹ đẻ trứng, bấm trứng hai lần để gõ vỡ, khủng long con nở ra về chuồng của đội. Muốn thêm bài thì sửa hằng `BAI` đầu file.
+Trang `#/vong-xoay`, mã ở `assets/vong-xoay.js` + `assets/vong-xoay.css`. Trên vòng là câu hỏi tiếng Trung soạn theo YCT1 bài 1–5 (bảng `CAU_HOI` đầu file, mỗi câu có câu trả lời mẫu cho cô xem bằng nút “Gợi ý trả lời”; chỉ hiện chữ Hán + phiên âm). Cô xoay vòng, con trả lời bằng tiếng Trung; bấm "Đúng rồi" thì khủng long mẹ đẻ trứng, bấm trứng hai lần để gõ vỡ, khủng long con nở ra về chuồng của đội. Muốn thêm câu hỏi thì thêm vào `CAU_HOI`; thêm bài thì thêm số bài vào `BAI`.
 
 - 20/12/2026: thêm Vòng xoay khủng long cho YCT1 bài 1–5.
+- 20/12/2026: Bảng pinyin thêm tab Vòng xoay (đọc thanh mẫu / vận mẫu / âm tiết theo thanh); vòng xoay khủng long đổi sang câu hỏi để trả lời bằng tiếng Trung.
